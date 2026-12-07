@@ -3,7 +3,9 @@
 /**
  * @file plugins/generic/issueApiWrite/api/v1/issues/ArticleWriteController.inc.php
  *
- * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
+ * Copyright (c) 2026 VLIM
+ * Author: David Prudencio
+ * Distributed under the GNU GPL v3. See <https://www.gnu.org/licenses/>.
  *
  * @class ArticleWriteController
  * @ingroup plugins_generic_issueApiWrite

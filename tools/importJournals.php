@@ -3,6 +3,10 @@
 /**
  * @file plugins/generic/issueApiWrite/tools/importJournals.php
  *
+ * Copyright (c) 2026 VLIM
+ * Author: David Prudencio
+ * Distributed under the GNU GPL v3. See <https://www.gnu.org/licenses/>.
+ *
  * Carga masiva de journals (contexts) en OJS 3.3 desde un archivo CSV.
  *
  * Uso (desde la raíz de OJS):
