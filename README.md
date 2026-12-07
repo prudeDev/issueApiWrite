@@ -959,3 +959,13 @@ Referencia: [esquema oficial de journal de OJS 3.3](https://github.com/pkp/ojs/b
 6. **Publicar el número completo**: `PUT /issues/{id}/publish` (ejemplo 9). Saca
    online el número y todos sus artículos de una vez. Revisa `articlesFailed` en
    la respuesta por si alguno se omitió.
+
+## Autor y licencia
+
+- **Autor:** David Prudencio
+- **Copyright:** © 2026 VLIM
+- **Licencia:** GNU General Public License v3 (GPLv3). Texto completo: <https://www.gnu.org/licenses/gpl-3.0.html>.
+
+Este plugin extiende una aplicación de PKP publicada bajo GPLv3, por lo que se
+distribuye con la misma licencia. Si se entrega a otra entidad, debe ir
+acompañado de su código fuente, de este aviso y del texto de la licencia.

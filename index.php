@@ -7,7 +7,9 @@
 /**
  * @file plugins/generic/issueApiWrite/index.php
  *
- * Distributed under the GNU GPL v3. For full terms see the file docs/COPYING.
+ * Copyright (c) 2026 VLIM
+ * Author: David Prudencio
+ * Distributed under the GNU GPL v3. See <https://www.gnu.org/licenses/>.
  *
  * @ingroup plugins_generic_issueApiWrite
  * @brief Wrapper for the Issue API Write plugin.
