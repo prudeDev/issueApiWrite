@@ -612,6 +612,9 @@ Campos del autor:
 | `biography` | string u objeto | Opcional |
 | `orcid` | string | Opcional; ORCID iD o su URL. Ver *Autocompletado desde ORCID* |
 | `fetchOrcidProfile` | bool | Opcional (por defecto `true`); `false` desactiva **toda** consulta a ORCID |
+| `lookupOrcidByName` | bool | Opcional (por defecto `false`); busca el ORCID por nombre cuando no se envía `orcid` |
+| `rorId` | string | Opcional; ROR de la afiliación (`03yrm5c26` o su URL). Se guarda como `https://ror.org/…` |
+| `creditRoles` | lista | Opcional; roles CRediT (`conceptualization`, `writing-original-draft`, …) |
 | `userGroupId` | int | Opcional; por defecto el 1er grupo con rol Autor |
 | `includeInBrowse` | bool | Opcional; incluir en listados |
 | `seq` | int | Opcional; orden |
@@ -630,7 +633,12 @@ Para saber de qué persona se trata, el plugin sigue uno de dos caminos:
 | Caso | Cómo identifica al autor |
 |------|--------------------------|
 | Envías `orcid` | Usa ese iD directamente |
-| **No** envías `orcid` | **Busca por nombre**, y solo acepta el resultado si es único |
+| **No** envías `orcid` y sí `"lookupOrcidByName": true` | **Busca por nombre**, y solo acepta el resultado si es único |
+| **No** envías `orcid` ni `lookupOrcidByName` | No consulta ORCID |
+
+> La búsqueda por nombre está apagada por defecto: un homónimo atribuye el
+> artículo a otra persona. Los campos del plugin *ORCID Profile* (tokens y
+> confirmación del autor) no se pueden escribir por la API.
 
 Reglas comunes a ambos:
 
@@ -853,6 +861,8 @@ Content-Type: application/json
 
 Comportamiento:
 
+- **Normalizado:** se acepta con `https://doi.org/`, `http://dx.doi.org/` o
+  `doi:` y se guarda limpio (`10.1234/loquesea`).
 - **Formato validado:** debe empezar con `10.` seguido del prefijo del
   registrante (`10.1234/loquesea`). Si no, `400`.
 - **Duplicados:** si el DOI ya está asignado a otro número, artículo o galerada
@@ -901,6 +911,59 @@ importados no se completan retroactivamente con este cambio; pueden corregirse
 desde OJS. Guardar el DOI en OJS no equivale a registrarlo en Crossref.
 
 Referencia: [esquema oficial de journal de OJS 3.3](https://github.com/pkp/ojs/blob/stable-3_3_0/schemas/context.json).
+
+### 14. Metadatos del artículo — `GET` / `PUT /submissions/articles/{submissionId}`
+
+Lee o edita la publicación actual del artículo. Solo cambian los campos enviados.
+Un artículo publicado responde `409`: despublícalo, edítalo y publícalo de nuevo.
+
+| Campo | Tipo |
+|-------|------|
+| `title`, `subtitle`, `prefix`, `abstract`, `coverage`, `rights`, `source`, `type`, `copyrightHolder` | string u objeto `{locale:...}` |
+| `keywords`, `subjects`, `disciplines`, `supportingAgencies`, `languages` | lista u objeto `{locale:[...]}` |
+| `pages`, `licenseUrl`, `citationsRaw` (una referencia por línea) | string |
+| `copyrightYear` | año de 4 dígitos |
+| `datePublished` | `AAAA-MM-DD` |
+| `sectionId` | int |
+| `doi` | string |
+| `funders` | `[ { "name", "funderId" (DOI del Funder Registry), "awards": [...] } ]` |
+| `crossmarkUpdates` | `[ { "type" (erratum, retraction…), "doi", "date" } ]` |
+
+```
+PUT /index.php/jourMX/api/v1/submissions/articles/8
+{ "pages": "1-12", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "funders": [ { "name": "CONAHCYT", "funderId": "10.13039/501100003141", "awards": ["A1-S-1234"] } ] }
+```
+
+La galerada JATS se sube como cualquier galerada (`POST .../galleys`) con la
+etiqueta `JATS XML`.
+
+### 15. Plugins oficiales — `/submissions/articles/config`
+
+| Método | Ruta | Hace |
+|---|---|---|
+| `GET` | `/submissions/articles/config` | Estado y ajustes de los plugins oficiales; OAI, LOCKSS, CLOCKSS y sitemap |
+| `PUT` | `/submissions/articles/config/{plugin}` | Habilita (`enabled`) y cambia `settings` |
+| `POST` | `/submissions/articles/export/native` | XML de la exportación nativa de `submissionIds` (1 a 50) |
+
+`{plugin}`: `doi`, `orcid`, `pln`, `googleScholar`, `dublinCore`, `webFeed`,
+`acron`, y los interruptores de la revista `oai`, `lockss`, `clockss` (solo
+`enabled`). Solo se aceptan estos ajustes:
+
+- `doi`: `doiPrefix`, `doiSuffix` (`default`, `pattern`, `customId`),
+  `enableIssueDoi`, `enablePublicationDoi`, `enableRepresentationDoi` y los
+  patrones `doi*SuffixPattern`.
+- `orcid`: `orcidProfileAPIPath` (API pública o de miembros, producción o
+  sandbox), `orcidClientId`, `orcidClientSecret` (se escribe, nunca se devuelve:
+  la respuesta solo dice `configured`), `sendMailToAuthorsOnPublication`,
+  `country`, `city`.
+
+```
+PUT /index.php/jourMX/api/v1/submissions/articles/config/doi
+{ "enabled": true, "settings": { "doiPrefix": "10.35429", "doiSuffix": "customId" } }
+```
+
+---
 
 ## CRUD por entidad
 

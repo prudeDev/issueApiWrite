@@ -20,7 +20,7 @@
  */
 
 import('classes.core.Services');
-import('plugins.generic.issueApiWrite.classes.DoiHelper');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
 
 class IssueWriteController {
 
@@ -54,8 +54,8 @@ class IssueWriteController {
 		$this->saveCoverImage($issue, $params, $context, $request->getUser());
 
 		// The DOI is a pub-id setting, written once the issue has an id.
-		if (DoiHelper::requested($params)) {
-			DoiHelper::store($issueDao, $issue->getId(), $params['doi']);
+		if (IssueApiWriteDoi::requested($params)) {
+			IssueApiWriteDoi::store($issueDao, $issue->getId(), $params['doi']);
 			$issue = $issueDao->getById($issue->getId(), $context->getId());
 		}
 
@@ -89,8 +89,8 @@ class IssueWriteController {
 
 		$this->saveCoverImage($issue, $params, $context, $request->getUser());
 
-		if (DoiHelper::requested($params)) {
-			DoiHelper::store($issueDao, $issue->getId(), $params['doi']);
+		if (IssueApiWriteDoi::requested($params)) {
+			IssueApiWriteDoi::store($issueDao, $issue->getId(), $params['doi']);
 			$issue = $issueDao->getById($issue->getId(), $context->getId());
 		}
 
@@ -493,10 +493,10 @@ class IssueWriteController {
 			$errors['year'] = array('Year must be a positive integer.');
 		}
 
-		if (DoiHelper::requested($params)) {
-			$doiError = DoiHelper::validate(
+		if (IssueApiWriteDoi::requested($params)) {
+			$doiError = IssueApiWriteDoi::validate(
 				$params['doi'], $context->getId(),
-				$issue ? DoiHelper::get($issue) : null
+				$issue ? IssueApiWriteDoi::get($issue) : null
 			);
 			if ($doiError) {
 				$errors['doi'] = array($doiError);

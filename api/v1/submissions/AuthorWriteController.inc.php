@@ -18,6 +18,7 @@
  *        to a submission in the current journal.
  */
 
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteSchema');
 import('classes.core.Services');
 
 // ORCID public API — readable without OAuth, unlike the member API.
@@ -67,6 +68,11 @@ class AuthorWriteController {
 			$params['userGroupId'] = $this->getDefaultAuthorUserGroupId($context->getId());
 		}
 
+		$extraErrors = $this->readExtras($params);
+		if ($extraErrors) {
+			return $response->withStatus(400)->withJson($extraErrors);
+		}
+
 		// Enrich from the author's public ORCID record before storing.
 		$orcidError = $this->applyOrcidProfile($params, $context);
 		if ($orcidError) {
@@ -109,6 +115,11 @@ class AuthorWriteController {
 		// These are fixed by the route; never let the body move an author.
 		unset($params['publicationId'], $params['id']);
 
+		$extraErrors = $this->readExtras($params);
+		if ($extraErrors) {
+			return $response->withStatus(400)->withJson($extraErrors);
+		}
+
 		$orcidError = $this->applyOrcidProfile($params, $context);
 		if ($orcidError) {
 			return $response->withStatus(400)->withJson(array('orcid' => array($orcidError)));
@@ -148,6 +159,40 @@ class AuthorWriteController {
 		return $response->withJson($data, 200);
 	}
 
+	/**
+	 * Validate the ECORFAN author fields and drop the ones the API must not
+	 * write: the ORCID tokens and confirmation belong to the orcidProfile
+	 * plugin.
+	 *
+	 * @param array $params (by ref)
+	 * @return array errors by field
+	 */
+	protected function readExtras(&$params) {
+		foreach (array_keys($params) as $key) {
+			if (strpos($key, 'orcidAccess') === 0 || in_array($key, array('orcidSandbox', 'orcidEmailToken', 'orcidWorkPutCode', 'orcidReviewPutCode'), true)) {
+				unset($params[$key]);
+			}
+		}
+		$errors = array();
+		if (array_key_exists('rorId', $params)) {
+			$ror = IssueApiWriteSchema::readRor($params['rorId']);
+			if ($ror === false) {
+				$errors['rorId'] = array(__('plugins.generic.issueApiWrite.ror.invalid'));
+			} else {
+				$params['rorId'] = $ror;
+			}
+		}
+		if (array_key_exists('creditRoles', $params)) {
+			$params['creditRoles'] = IssueApiWriteSchema::readCreditRoles($params['creditRoles'], $invalid);
+			if ($invalid) {
+				$errors['creditRoles'] = array(__('plugins.generic.issueApiWrite.credit.invalid', array(
+					'values' => implode(', ', $invalid), 'roles' => implode(', ', IssueApiWriteSchema::CREDIT_ROLES),
+				)));
+			}
+		}
+		return $errors;
+	}
+
 	//
 	// ORCID enrichment
 	//
@@ -170,7 +215,8 @@ class AuthorWriteController {
 	protected function applyOrcidProfile(&$params, $context) {
 		// Not a schema field; consume it before it reaches validation.
 		$fetch = !array_key_exists('fetchOrcidProfile', $params) || (bool) $params['fetchOrcidProfile'];
-		unset($params['fetchOrcidProfile']);
+		$byName = !empty($params['lookupOrcidByName']);
+		unset($params['fetchOrcidProfile'], $params['lookupOrcidByName']);
 
 		$sandbox = $this->usesOrcidSandbox($context->getId());
 		$derived = false;
@@ -181,7 +227,7 @@ class AuthorWriteController {
 				return __('plugins.generic.issueApiWrite.orcid.invalid');
 			}
 		} else {
-			if (!$fetch) {
+			if (!$fetch || !$byName) {
 				return null;
 			}
 			// No iD to go on. An unknown or ambiguous name is not an error: the

@@ -39,6 +39,9 @@ class IssueApiWritePlugin extends GenericPlugin {
 			HookRegistry::register('issuegalleydao::getAdditionalFieldNames', array($this, 'addIssueGalleyFields'));
 			HookRegistry::register('IssueHandler::download', array($this, 'redirectRemoteIssueGalley'));
 			HookRegistry::register('IssueGalleyDAO::deleteById', array($this, 'skipRemoteIssueGalleyFile'));
+			// ROR, CRediT, funders and Crossmark updates, stored in OJS's own tables.
+			$this->import('classes.IssueApiWriteSchema');
+			IssueApiWriteSchema::register();
 		}
 		return $success;
 	}
@@ -172,6 +175,7 @@ class IssueApiWritePlugin extends GenericPlugin {
 		$basePattern = $handler->getEndpointPattern();
 
 		if ($isSubmissions) {
+			$this->addArticleEndpoints($endpoints, $basePattern, $writeRoles);
 			$this->addAuthorEndpoints($endpoints, $basePattern, $writeRoles);
 			return false;
 		}
@@ -263,6 +267,34 @@ class IssueApiWritePlugin extends GenericPlugin {
 			'handler' => array($controller, 'export'),
 			'roles' => $adminRoles,
 		);
+	}
+
+	/**
+	 * Article metadata, official plugins configuration and native export.
+	 * The static "/articles" segment never collides with the core
+	 * "/{submissionId:\d+}" placeholder.
+	 */
+	protected function addArticleEndpoints(&$endpoints, $basePattern, $writeRoles) {
+		$this->import('api.v1.submissions.ArticleMetadataController');
+		$this->import('api.v1.submissions.PluginConfigController');
+		$metadata = new ArticleMetadataController();
+		$config = new PluginConfigController();
+		$articles = $basePattern . '/articles';
+
+		$routes = array(
+			array('GET', $articles . '/config', $config, 'getConfig'),
+			array('PUT', $articles . '/config/{plugin:[a-zA-Z]+}', $config, 'updateConfig'),
+			array('POST', $articles . '/export/native', $config, 'exportNative'),
+			array('GET', $articles . '/{submissionId:\d+}', $metadata, 'getArticle'),
+			array('PUT', $articles . '/{submissionId:\d+}', $metadata, 'updateArticle'),
+		);
+		foreach ($routes as list($method, $pattern, $controller, $action)) {
+			$endpoints[$method][] = array(
+				'pattern' => $pattern,
+				'handler' => array($controller, $action),
+				'roles' => $writeRoles,
+			);
+		}
 	}
 
 	/**
