@@ -20,7 +20,7 @@
 
 import('classes.core.Services');
 import('lib.pkp.classes.submission.SubmissionFile'); // SUBMISSION_FILE_* constants
-import('plugins.generic.issueApiWrite.classes.DoiHelper');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
 
 class ArticleGalleyController {
 
@@ -72,8 +72,8 @@ class ArticleGalleyController {
 			}
 		}
 
-		if (DoiHelper::requested($params)) {
-			$doiError = DoiHelper::validate($params['doi'], $context->getId());
+		if (IssueApiWriteDoi::requested($params)) {
+			$doiError = IssueApiWriteDoi::validate($params['doi'], $context->getId());
 			if ($doiError) {
 				return $response->withStatus(400)->withJson(array('doi' => array($doiError)));
 			}
@@ -94,8 +94,8 @@ class ArticleGalleyController {
 			$this->storeFile($temporaryFile, $submission, $galleyId, $locale, $context, $user);
 		}
 
-		if (DoiHelper::requested($params)) {
-			DoiHelper::store($galleyDao, $galleyId, $params['doi']);
+		if (IssueApiWriteDoi::requested($params)) {
+			IssueApiWriteDoi::store($galleyDao, $galleyId, $params['doi']);
 		}
 
 		return $response->withJson($this->props($galleyDao->getById($galleyId, $publication->getId())), 201);
@@ -125,8 +125,8 @@ class ArticleGalleyController {
 
 		$params = (array) $slimRequest->getParsedBody();
 
-		if (DoiHelper::requested($params)) {
-			$doiError = DoiHelper::validate($params['doi'], $context->getId(), DoiHelper::get($galley));
+		if (IssueApiWriteDoi::requested($params)) {
+			$doiError = IssueApiWriteDoi::validate($params['doi'], $context->getId(), IssueApiWriteDoi::get($galley));
 			if ($doiError) {
 				return $response->withStatus(400)->withJson(array('doi' => array($doiError)));
 			}
@@ -174,8 +174,8 @@ class ArticleGalleyController {
 			$galleyDao->updateObject($galley);
 		}
 
-		if (DoiHelper::requested($params)) {
-			DoiHelper::store($galleyDao, $galley->getId(), $params['doi']);
+		if (IssueApiWriteDoi::requested($params)) {
+			IssueApiWriteDoi::store($galleyDao, $galley->getId(), $params['doi']);
 			$galley = $galleyDao->getById($galley->getId(), $publication->getId());
 		}
 
@@ -301,7 +301,7 @@ class ArticleGalleyController {
 			'seq' => $galley->getSequence(),
 			'urlPath' => $galley->getData('urlPath'),
 			'remoteUrl' => $galley->getData('urlRemote') ?: null,
-			'doi' => DoiHelper::get($galley),
+			'doi' => IssueApiWriteDoi::get($galley),
 		);
 	}
 }

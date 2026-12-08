@@ -28,3 +28,78 @@ msgstr "El DOI no tiene un formato válido (debe empezar con 10.xxxx/, ej. 10.12
 
 msgid "plugins.generic.issueApiWrite.doi.duplicate"
 msgstr "Ese DOI ya está asignado a otro objeto de esta revista."
+
+msgid "plugins.generic.issueApiWrite.ror.invalid"
+msgstr "El ROR no es válido (ej. https://ror.org/03yrm5c26 o 03yrm5c26)."
+
+msgid "plugins.generic.issueApiWrite.credit.invalid"
+msgstr "Roles CRediT no reconocidos: {$values}. Valores aceptados: {$roles}."
+
+msgid "plugins.generic.issueApiWrite.funders.invalid"
+msgstr "funders debe ser una lista."
+
+msgid "plugins.generic.issueApiWrite.funders.name"
+msgstr "Financiador {$n}: falta el nombre."
+
+msgid "plugins.generic.issueApiWrite.funders.funderId"
+msgstr "Financiador {$n}: funderId debe ser un DOI del Funder Registry (10.13039/…)."
+
+msgid "plugins.generic.issueApiWrite.crossmark.invalid"
+msgstr "crossmarkUpdates debe ser una lista."
+
+msgid "plugins.generic.issueApiWrite.crossmark.item"
+msgstr "Actualización {$n}: requiere type ({$types}), un doi válido y date con formato AAAA-MM-DD."
+
+msgid "plugins.generic.issueApiWrite.article.published"
+msgstr "El artículo está publicado: despublícalo para editarlo."
+
+msgid "plugins.generic.issueApiWrite.article.section"
+msgstr "La sección no existe en esta revista."
+
+msgid "plugins.generic.issueApiWrite.article.list"
+msgstr "{$name} debe ser una lista o un objeto { idioma: [términos] }."
+
+msgid "plugins.generic.issueApiWrite.article.year"
+msgstr "copyrightYear debe ser un año de 4 dígitos."
+
+msgid "plugins.generic.issueApiWrite.article.date"
+msgstr "datePublished debe tener formato AAAA-MM-DD."
+
+msgid "plugins.generic.issueApiWrite.config.bool"
+msgstr "{$name} debe ser true o false."
+
+msgid "plugins.generic.issueApiWrite.config.doiPrefix"
+msgstr "{$name} debe ser un prefijo DOI (10.xxxx)."
+
+msgid "plugins.generic.issueApiWrite.config.suffix"
+msgstr "{$name} debe ser uno de: {$values}."
+
+msgid "plugins.generic.issueApiWrite.config.orcidApi"
+msgstr "{$name} debe ser uno de: {$values}."
+
+msgid "plugins.generic.issueApiWrite.config.secret"
+msgstr "{$name} debe ser texto no vacío de hasta 255 caracteres."
+
+msgid "plugins.generic.issueApiWrite.config.string"
+msgstr "{$name} debe ser texto de hasta 255 caracteres."
+
+msgid "plugins.generic.issueApiWrite.config.settings"
+msgstr "settings debe ser un objeto."
+
+msgid "plugins.generic.issueApiWrite.config.unknownSetting"
+msgstr "El ajuste {$name} no se puede cambiar por API."
+
+msgid "plugins.generic.issueApiWrite.config.unknownPlugin"
+msgstr "Plugin no disponible por API."
+
+msgid "plugins.generic.issueApiWrite.config.notInstalled"
+msgstr "El plugin no está instalado en OJS."
+
+msgid "plugins.generic.issueApiWrite.export.ids"
+msgstr "submissionIds debe ser una lista de 1 a 50 ids."
+
+msgid "plugins.generic.issueApiWrite.export.notFound"
+msgstr "El artículo {$id} no existe en esta revista."
+
+msgid "plugins.generic.issueApiWrite.export.failed"
+msgstr "La exportación nativa no devolvió XML."

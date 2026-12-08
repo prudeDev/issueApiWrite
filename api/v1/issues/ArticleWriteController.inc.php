@@ -20,7 +20,7 @@
 
 import('classes.core.Services');
 import('lib.pkp.classes.submission.SubmissionFile'); // SUBMISSION_FILE_* constants
-import('plugins.generic.issueApiWrite.classes.DoiHelper');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
 
 class ArticleWriteController {
 
@@ -60,8 +60,8 @@ class ArticleWriteController {
 		}
 
 		// Validate the DOI before creating anything.
-		if (DoiHelper::requested($params)) {
-			$doiError = DoiHelper::validate($params['doi'], $context->getId());
+		if (IssueApiWriteDoi::requested($params)) {
+			$doiError = IssueApiWriteDoi::validate($params['doi'], $context->getId());
 			if ($doiError) {
 				return $response->withStatus(400)->withJson(array('doi' => array($doiError)));
 			}
@@ -119,8 +119,8 @@ class ArticleWriteController {
 		$publication = Services::get('publication')->add($publication, $request);
 
 		// The DOI is a pub-id setting, written once the publication has an id.
-		if (DoiHelper::requested($params)) {
-			DoiHelper::store($publicationDao, $publication->getId(), $params['doi']);
+		if (IssueApiWriteDoi::requested($params)) {
+			IssueApiWriteDoi::store($publicationDao, $publication->getId(), $params['doi']);
 			$publication = Services::get('publication')->get($publication->getId());
 		}
 
@@ -169,7 +169,7 @@ class ArticleWriteController {
 			'status' => 'unpublished',
 			'title' => $title,
 			'sectionId' => (int) $section->getId(),
-			'doi' => DoiHelper::get($publication),
+			'doi' => IssueApiWriteDoi::get($publication),
 		), 201);
 	}
 

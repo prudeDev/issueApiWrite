@@ -1,13 +1,13 @@
 <?php
 
 /**
- * @file plugins/generic/issueApiWrite/classes/DoiHelper.inc.php
+ * @file plugins/generic/issueApiWrite/classes/IssueApiWriteDoi.inc.php
  *
  * Copyright (c) 2026 VLIM
  * Author: David Prudencio
  * Distributed under the GNU GPL v3. See <https://www.gnu.org/licenses/>.
  *
- * @class DoiHelper
+ * @class IssueApiWriteDoi
  * @ingroup plugins_generic_issueApiWrite
  *
  * @brief Store and validate DOIs on issues, publications and article galleys.
@@ -17,7 +17,7 @@
  *        issue galleys (see DOIPubIdPlugin).
  */
 
-class DoiHelper {
+class IssueApiWriteDoi {
 
 	/** Object types that accept a DOI, mapped to the ASSOC_TYPE used to
 	 *  exclude the object itself from the duplicate search. */
@@ -90,17 +90,21 @@ class DoiHelper {
 	 */
 	public static function get($object) {
 		$doi = $object->getData('pub-id::doi');
-		return $doi !== '' ? $doi : null;
+		return is_string($doi) && $doi !== '' ? $doi : null;
 	}
 
 	/**
-	 * Trim, and treat empty string as "no DOI".
+	 * Trim, drop resolver prefixes (https://doi.org/, dx.doi.org, doi:) and
+	 * treat an empty string as "no DOI".
 	 */
-	protected static function normalize($doi) {
+	public static function normalize($doi) {
 		if ($doi === null) {
 			return null;
 		}
 		$doi = trim((string) $doi);
+		$doi = preg_replace('#^(?:https?://)?(?:dx\.)?doi\.org/#i', '', $doi);
+		$doi = preg_replace('#^doi:\s*#i', '', $doi);
+		$doi = trim(rawurldecode($doi));
 		return $doi === '' ? null : $doi;
 	}
 }
