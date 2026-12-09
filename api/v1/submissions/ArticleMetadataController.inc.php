@@ -20,7 +20,8 @@
 
 import('classes.core.Services');
 import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
-import('plugins.generic.issueApiWrite.classes.IssueApiWriteSchema');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteSchema');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteJson');
 
 class ArticleMetadataController {
 
@@ -73,6 +74,7 @@ class ArticleMetadataController {
 			));
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 		$locale = $submission->getData('locale') ?: $context->getPrimaryLocale();
 		$errors = array();

@@ -19,7 +19,8 @@
  *        PKPSubmissionHandler before these methods run.
  */
 
-import('classes.core.Services');
+import('classes.core.Services');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteJson');
 
 class PluginConfigController {
 
@@ -127,6 +128,7 @@ class PluginConfigController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 		$key = $args['plugin'];
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 
 		if (isset(self::CONTEXT_SWITCHES[$key])) {
@@ -182,6 +184,7 @@ class PluginConfigController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 		$ids = isset($params['submissionIds']) ? $params['submissionIds'] : null;
 		if (!is_array($ids) || !$ids || count($ids) > 50) {
