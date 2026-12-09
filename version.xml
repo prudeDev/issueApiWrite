@@ -13,8 +13,8 @@
 <version>
 	<application>issueApiWrite</application>
 	<type>plugins.generic</type>
-	<release>1.2.0.0</release>
-	<date>2026-12-08</date>
+	<release>1.2.1.0</release>
+	<date>2026-12-09</date>
 	<lazy-load>0</lazy-load>
 	<class>IssueApiWritePlugin</class>
 </version>
