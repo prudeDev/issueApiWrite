@@ -103,3 +103,6 @@ msgstr "El artículo {$id} no existe en esta revista."
 
 msgid "plugins.generic.issueApiWrite.export.failed"
 msgstr "La exportación nativa no devolvió XML."
+
+msgid "plugins.generic.issueApiWrite.invalidJson"
+msgstr "El cuerpo de la petición no es JSON válido ({$detail}). Revisa la codificación (UTF-8) y la sintaxis."

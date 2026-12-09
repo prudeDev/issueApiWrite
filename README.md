@@ -91,6 +91,7 @@ Debe devolver `200` con la lista de números. Si no:
 | `404 endpointNotFound` en POST/PUT/DELETE | Plugin no habilitado, o falta `<class>` en `version.xml` |
 | `403 unauthorized` | Falta el header `Authorization: Bearer`, o el usuario no es Gestor |
 | `400 csrfInvalid` | Estás autenticando por sesión/cookie en vez de token |
+| `400 invalidJson` | El cuerpo no es JSON válido: revisa la sintaxis y que vaya en UTF-8 (en Windows, los acentos en la línea de comandos de `curl` se corrompen; usa `--data-binary @archivo.json`) |
 
 ### 6. (Opcional) Instalar plugins desde la interfaz de OJS
 

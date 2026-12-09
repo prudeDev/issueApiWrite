@@ -20,7 +20,8 @@
 
 import('classes.core.Services');
 import('lib.pkp.classes.submission.SubmissionFile'); // SUBMISSION_FILE_* constants
-import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteJson');
 
 class ArticleGalleyController {
 
@@ -58,6 +59,7 @@ class ArticleGalleyController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 		$remoteUrl = isset($params['remoteUrl']) ? trim((string) $params['remoteUrl']) : '';
 		$temporaryFile = null;
@@ -123,6 +125,7 @@ class ArticleGalleyController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 
 		if (IssueApiWriteDoi::requested($params)) {

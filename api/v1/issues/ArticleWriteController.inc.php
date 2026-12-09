@@ -20,7 +20,8 @@
 
 import('classes.core.Services');
 import('lib.pkp.classes.submission.SubmissionFile'); // SUBMISSION_FILE_* constants
-import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteJson');
 
 class ArticleWriteController {
 
@@ -47,6 +48,7 @@ class ArticleWriteController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 		$locale = !empty($params['locale']) ? $params['locale'] : $context->getPrimaryLocale();
 

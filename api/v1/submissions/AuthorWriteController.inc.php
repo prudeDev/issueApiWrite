@@ -19,7 +19,8 @@
  */
 
 import('plugins.generic.issueApiWrite.classes.IssueApiWriteSchema');
-import('classes.core.Services');
+import('classes.core.Services');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteJson');
 
 // ORCID public API — readable without OAuth, unlike the member API.
 define('ISSUEAPI_ORCID_PUBLIC_API', 'https://pub.orcid.org/');
@@ -62,6 +63,7 @@ class AuthorWriteController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = $this->readParams($slimRequest, $context);
 		$params['publicationId'] = $publication->getId();
 		if (empty($params['userGroupId'])) {
@@ -111,6 +113,7 @@ class AuthorWriteController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = $this->readParams($slimRequest, $context);
 		// These are fixed by the route; never let the body move an author.
 		unset($params['publicationId'], $params['id']);

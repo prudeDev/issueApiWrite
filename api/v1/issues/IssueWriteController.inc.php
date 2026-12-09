@@ -20,7 +20,8 @@
  */
 
 import('classes.core.Services');
-import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteDoi');
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteJson');
 
 class IssueWriteController {
 
@@ -34,6 +35,7 @@ class IssueWriteController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 
 		$errors = $this->validate($params, $context, null);
@@ -74,6 +76,7 @@ class IssueWriteController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 
 		$errors = $this->validate($params, $context, $issue);
@@ -267,6 +270,7 @@ class IssueWriteController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 
 		// Either a remote URL or an uploaded file that belongs to the requesting user.
@@ -341,6 +345,7 @@ class IssueWriteController {
 			return $response->withStatus(404)->withJsonError('api.404.resourceNotFound');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$params = (array) $slimRequest->getParsedBody();
 
 		// Point the galley to a remote URL; the previous file, if any, is deleted.

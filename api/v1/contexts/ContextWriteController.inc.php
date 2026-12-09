@@ -21,6 +21,8 @@
  *   GET  /index.php/index/api/v1/contexts/export[?format=csv]
  */
 
+import('plugins.generic.issueApiWrite.classes.IssueApiWriteJson');
+
 class ContextWriteController {
 
 	/**
@@ -61,6 +63,7 @@ class ContextWriteController {
 			return $response->withStatus(404)->withJsonError('api.submissions.404.siteWideEndpoint');
 		}
 
+		if ($invalid = IssueApiWriteJson::invalid($slimRequest, $response)) return $invalid;
 		$body = $slimRequest->getParsedBody();
 		$journals = isset($body['journals']) ? $body['journals'] : null;
 		if (!is_array($journals) || empty($journals)) {
