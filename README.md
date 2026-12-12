@@ -959,6 +959,8 @@ etiqueta `JATS XML`.
   la respuesta solo dice `configured`), `sendMailToAuthorsOnPublication`,
   `country`, `city`.
 
+El cuerpo solo lleva `enabled` y `settings`. Un campo fuera de esos (por ejemplo un ajuste suelto que debía ir dentro de `settings`) o un cuerpo sin ninguno de los dos se rechaza con 400, en lugar de responder 200 sin guardar nada. El plugin ORCID Profile no se deja habilitar sin `orcidClientId` y `orcidClientSecret` válidos: envíalos en el mismo `PUT`.
+
 ```
 PUT /index.php/jourMX/api/v1/submissions/articles/config/doi
 { "enabled": true, "settings": { "doiPrefix": "10.35429", "doiSuffix": "customId" } }
