@@ -132,6 +132,7 @@ class PluginConfigController {
 		$params = (array) $slimRequest->getParsedBody();
 
 		if (isset(self::CONTEXT_SWITCHES[$key])) {
+			if ($unknown = $this->unknownFields($params, array('enabled'), array(), $response)) return $unknown;
 			$setting = self::CONTEXT_SWITCHES[$key];
 			if (!array_key_exists('enabled', $params) || !is_bool($params['enabled'])) {
 				return $response->withStatus(400)->withJson(array('enabled' => array(
@@ -149,6 +150,8 @@ class PluginConfigController {
 		if (!$plugin) {
 			return $response->withStatus(404)->withJsonError('plugins.generic.issueApiWrite.config.notInstalled');
 		}
+
+		if ($unknown = $this->unknownFields($params, array('enabled', 'settings'), self::CATALOG[$key]['settings'], $response)) return $unknown;
 
 		$errors = array();
 		$updates = $this->readSettings($key, isset($params['settings']) ? $params['settings'] : array(), $errors);
@@ -302,6 +305,29 @@ class PluginConfigController {
 			'enabled' => (bool) $plugin->getEnabled(),
 			'settings' => (object) $settings,
 		);
+	}
+
+	/**
+	 * 400 when the body has fields this endpoint does not read, or none of
+	 * the ones it does: without this the call answers 200 having saved nothing.
+	 *
+	 * @param $allowed array top-level fields read by the endpoint
+	 * @param $settings array settings of the plugin, to point at "settings"
+	 *   when one of them is sent at the top level
+	 * @return Response|null
+	 */
+	protected function unknownFields($params, $allowed, $settings, $response) {
+		$errors = array();
+		foreach (array_keys($params) as $name) {
+			if (in_array($name, $allowed, true)) continue;
+			$errors[$name] = array(isset($settings[$name])
+				? __('plugins.generic.issueApiWrite.config.insideSettings', array('name' => $name))
+				: __('plugins.generic.issueApiWrite.config.unknownField', array('name' => $name)));
+		}
+		if (!$errors && !array_intersect($allowed, array_keys($params))) {
+			$errors['body'] = array(__('plugins.generic.issueApiWrite.config.empty', array('fields' => implode(', ', $allowed))));
+		}
+		return $errors ? $response->withStatus(400)->withJson($errors) : null;
 	}
 
 	/**
