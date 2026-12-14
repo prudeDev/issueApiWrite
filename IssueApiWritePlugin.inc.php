@@ -244,9 +244,9 @@ class IssueApiWritePlugin extends GenericPlugin {
 	 * Register the bulk-import and export routes on the core contexts resource.
 	 *
 	 * Both are site-wide, site-admin operations (the controller rejects the call
-	 * if a journal is present in the request path). The static `/bulk` and
-	 * `/export` path segments take precedence over the core `/{contextId}`
-	 * placeholder in the router, so there is no collision.
+	 * if a journal is present in the request path). The `/export` route is
+	 * prepended: the core `GET /{contextId}` is registered first and would
+	 * otherwise capture it.
 	 *
 	 * @param array $endpoints (by ref) the handler's endpoint definitions
 	 * @param string $basePattern the contexts endpoint base pattern
@@ -262,11 +262,11 @@ class IssueApiWritePlugin extends GenericPlugin {
 			'handler' => array($controller, 'bulkAdd'),
 			'roles' => $adminRoles,
 		);
-		$endpoints['GET'][] = array(
+		array_unshift($endpoints['GET'], array(
 			'pattern' => $basePattern . '/export',
 			'handler' => array($controller, 'export'),
 			'roles' => $adminRoles,
-		);
+		));
 	}
 
 	/**
